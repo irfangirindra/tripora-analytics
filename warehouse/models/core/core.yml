@@ -1,0 +1,67 @@
+version: 2
+models:
+  - name: dim_date
+    description: "Jakarta reporting and follow-up dates. The end of the reporting window is exclusive."
+    columns:
+      - name: date_day
+        data_tests: [not_null, unique]
+  - name: dim_hotel
+    description: "One hotel per property. Zone identifies the property-local stay and cancellation calendar."
+    columns:
+      - name: property_id
+        data_tests: [not_null, unique]
+  - name: dim_customer
+    description: "One email-based profile. Registration is current as of the run cutoff."
+    columns:
+      - name: profile_id
+        data_tests: [not_null, unique]
+  - name: int_booking_status
+    description: "First milestones for each order independent of its current status."
+    columns:
+      - name: booking_id
+        data_tests: [not_null, unique]
+  - name: fct_bookings
+    description: "Accepted orders, with frozen identity and amounts. Confirmed GMV survives cancellations."
+    columns:
+      - name: booking_id
+        data_tests: [not_null, unique]
+  - name: int_booking_journey
+    description: "Rendered journeys including exits and resumed drafts. Platform is the origin platform."
+    columns:
+      - name: journey_id
+        data_tests: [not_null, unique]
+  - name: int_payment_lifecycle
+    description: "One payment attempt with all distinct captures collapsed. Funding takes precedence."
+    columns:
+      - name: attempt_id
+        data_tests: [not_null, unique]
+  - name: fct_payment_attempts
+    description: "One row per payment initiation. Method retries receive separate rows."
+    columns:
+      - name: attempt_id
+        data_tests: [not_null, unique]
+  - name: fct_cash_movements
+    description: "One row per capture and movement type. Refunds reduce cash on settlement."
+    columns:
+      - name: capture_id
+        data_tests: [not_null]
+  - name: int_login_flows
+    description: "One OTP flow in the baseline. Events sharing a challenge do not multiply login attempts."
+    columns:
+      - name: flow_id
+        data_tests: [not_null, unique]
+  - name: fct_searches
+    description: "Search requests, including revisions and technical failures."
+    columns:
+      - name: search_id
+        data_tests: [not_null, unique]
+  - name: fct_booking_nights
+    description: "One local night per booking. Excludes checkout day."
+    columns:
+      - name: booking_id
+        data_tests: [not_null]
+  - name: fct_inventory_nights
+    description: "Shared room pool by room type and local night at simulation cutoff."
+    columns:
+      - name: room_type_id
+        data_tests: [not_null]

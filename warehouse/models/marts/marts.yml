@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: mart_daily_performance
+    description: >
+      One row per Jakarta reporting date. The daily aggregates have different
+      cohort anchors. Recompute each rate from summed counts across dates.
+      A missing cohort leaves both counts and rates null.
+    columns:
+      - name: d
+        description: Jakarta reporting date in the half-open run window.
+        data_tests: [unique, not_null]
+      - name: confirmed
+        description: Journeys first rendered this day that ever reached confirmation.
+      - name: confirmations
+        description: Bookings first confirmed this day, including subsequent cancellations.
+      - name: funded
+        description: Journeys first rendered this day that reached eligible capture.
+      - name: funded_orders
+        description: Orders first funded this day.
+      - name: funded_attempts
+        description: Attempts initiated this day that funded a booking.
+      - name: confirmed_gmv_idr
+        description: Frozen amounts at first confirmation, aggregated by confirmation date.
+      - name: net_cash_idr
+        description: Captured IDR less refunds settled on this date.
+  - name: mart_customer_retention
+    description: >
+      One row per first observed confirmation month. Uses profile_id as the
+      customer key. Later cancellations do not erase historical purchases.
+    columns:
+      - name: cohort
+        description: First confirmation month in Jakarta as YYYY-MM.
+        data_tests: [unique, not_null]
+      - name: profiles
+        description: Distinct profiles in this cohort.
+        data_tests: [not_null]
+      - name: m1
+        description: Profiles purchasing in the following month, null until fully observed.
+      - name: m2
+        description: Profiles purchasing two months later, null until fully observed.
+      - name: mature30
+        description: Profiles observed for at least 30 days from first confirmation.
+      - name: repeat30
+        description: Mature profiles purchasing again strictly before day 30.
+      - name: pct30
+        description: Repeat purchase percentage on a 0 to 100 scale, rounded to two decimals.

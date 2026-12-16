@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Ask Tripora · Hotels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f4;color:#133738;font:16px/1.5 system-ui}main{max-width:1050px;margin:auto;padding:32px 4%}header,form,.line{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{font-weight:750;letter-spacing:2px}small,summary{color:#446869;font-size:14px;letter-spacing:0}
+h1{font:clamp(36px,6vw,60px) Georgia;margin:42px 0 20px;letter-spacing:-1px}form,section,details{background:white;border:1px solid #d8e2df;border-radius:16px;padding:14px}input,button{font:inherit;border:0;padding:12px;border-radius:9px}input{flex:1;min-width:170px}button{cursor:pointer;background:#e1eeea;color:#095850;font-size:14px;font-weight:600}button:hover{background:#cce4db}form button{background:#006a59;color:white;padding:13px 30px}form button:hover{background:#095850}nav{margin:12px 0 24px}nav button{margin:3px}section{padding:24px;overflow:auto}h2{margin:0;text-transform:capitalize}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:11px 6px;border-bottom:1px solid #edf1ef;white-space:nowrap}td:first-child,th:first-child{text-align:left}td:nth-last-child(2){width:30%}i{display:block;background:#008873;height:12px;border-radius:4px}aside{background:#edf6f0;border-left:3px solid #19846c;padding:14px;margin:18px 0}details{margin:16px 0}summary{cursor:pointer}#catalog button{margin:3px}p{max-width:78ch}#error{color:#9b3920}footer{color:#476665;font-size:14px}
+</style>
+<main><header>TRIPORA / HOTELS <small>Offline · Synthetic data · Jan–Mar 2027 WIB</small></header>
+<h1>Ask your data</h1>
+<form id="form"><input id="promptBox" aria-label="Question" maxlength="260" required placeholder="Ask in Indonesian or English"><button>Explore →</button></form>
+<nav id="examples"></nav>
+<p id="error" role="alert"></p>
+<section id="output" aria-live="polite"><div class="line"><h2 id="title"></h2><button id="export">Download CSV</button></div>
+<p id="scope"></p><aside id="summary"></aside><table><thead><tr><th>Period</th><th id="dimension"></th><th>Numerator</th><th>Denominator</th><th></th><th>Value</th></tr></thead><tbody id="body"></tbody></table>
+<p id="meaning"></p><small id="source"></small></section>
+<details><summary>Browse all metrics · select one to start</summary><div id="catalog"></div></details>
+<footer>Local rule-based search · One metric and one breakdown at a time. Check the interpreted scope before using results. Calendar weeks start Monday. Edge weeks may be partial.</footer></main>
+<script id="snapshot" type="application/json">/*SNAPSHOT*/</script>
+<script>
+/*ENGINE*/
+const db=JSON.parse(document.getElementById('snapshot').textContent)
+const el=id=>document.getElementById(id)
+let csv=''
+function run(prompt){
+ el('promptBox').value=prompt
+ el('output').hidden=true
+ el('error').textContent=''
+ try{
+ const {name,spec,period,by,selected,rows,why}=ask(db,prompt)
+ const fmt=v=>v===null?'—':spec.unit==='fraction'?(100*v).toFixed(2)+'%':(spec.unit.startsWith('IDR')?'Rp ':'')+v.toLocaleString('en-US',{maximumFractionDigits:2})
+ el('title').textContent=name.replaceAll('_',' ')
+ el('scope').textContent=(selected.length?selected.map(i=>['Jan','Feb','Mar'][i-1]).join(', '):'Jan–Mar')+' 2027 · '+period+' · '+by+' · '+spec.description
+ el('dimension').textContent=by==='all'?'':by
+ el('body').replaceChildren()
+ const max=Math.max(1e-10,...rows.map(r=>Math.abs(r.value)))
+ csv='period,segment,numerator,denominator,'+name+'\n'
+ for(const r of rows){
+   const tr=el('body').insertRow()
+   for(const v of [r.period,r.segment,r.n.toLocaleString('en-US'),r.d?.toLocaleString('en-US')??'—'])tr.insertCell().textContent=v
+   const bar=document.createElement('i')
+   bar.style.width=100*Math.abs(r.value)/max+'%'
+   if(r.value<0)bar.style.background='#af4935'
+   tr.insertCell().append(bar)
+   tr.insertCell().textContent=fmt(r.value)
+   csv+=[r.period,r.segment,r.n,r.d,r.value].join(',')+'\n'
+ }
+ const valid=rows.filter(r=>r.value!==null)
+ const top=valid.reduce((a,b)=>a.value>=b.value?a:b,valid[0])
+ let summary=top?(valid.length===1?'Result: ':'Highest observed: ')+fmt(top.value)+' · '+top.period+' '+top.segment:'No eligible denominator'
+ if(why)summary+=' · '+(playbook[name]||'Descriptive data alone cannot identify a cause. Compare the available time and segment breakdowns.')
+ el('summary').textContent=summary
+ el('meaning').textContent=spec.interpretation+(spec.source==='cohorts'?' March has only 24 mature profiles.':'')
+ el('source').textContent='Anchor: '+spec.time_dimension+' · Grain: '+spec.grain+' · Exclusions: '+spec.exclusions+' · Bars show absolute magnitude.'
+ el('output').hidden=false
+ }catch(e){el('error').textContent=e.message}
+}
+el('form').onsubmit=e=>{e.preventDefault();run(el('promptBox').value)}
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tripora.csv';a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function choice(id,label,prompt){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(prompt)
+ el(id).append(b)
+}
+for(const p of ['Konversi booking per bulan','Payment success by method','GMV per bulan','Pencarian kosong per kota Maret','Retensi 30 hari'])choice('examples',p,p)
+for(const k of Object.keys(db).sort())choice('catalog',k.replaceAll('_',' '),k+' per bulan')
+run('Konversi booking per bulan')
+</script></html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 316" width="1000" height="316" font-family="Arial,sans-serif" fill="#17334b">
+<title>Where search demand meets available supply</title><rect width="1000" height="316" rx="18" fill="#f4f7fa"/>
+<text x="26" y="41" font-size="25" font-weight="700">Where search demand meets available supply</text>
+<text x="26" y="88" font-size="18" font-weight="700">Searches with no offers</text>
+<text x="26" y="129" font-size="17" font-weight="400">Jan</text>
+<rect x="72" y="112" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="72" y="112" width="7.90" height="22" rx="4" fill="#ba4c25"/>
+<text x="248" y="129" font-size="17" font-weight="700">2.82%</text>
+<text x="26" y="177" font-size="17" font-weight="400">Feb</text>
+<rect x="72" y="160" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="72" y="160" width="48.19" height="22" rx="4" fill="#ba4c25"/>
+<text x="248" y="177" font-size="17" font-weight="700">17.21%</text>
+<text x="26" y="225" font-size="17" font-weight="400">Mar</text>
+<rect x="72" y="208" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="72" y="208" width="71.15" height="22" rx="4" fill="#ba4c25"/>
+<text x="248" y="225" font-size="17" font-weight="700">25.41%</text>
+<text x="352" y="88" font-size="18" font-weight="700">Confirmed per search</text>
+<text x="352" y="129" font-size="17" font-weight="400">Jan</text>
+<rect x="398" y="112" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="398" y="112" width="49.45" height="22" rx="4" fill="#345fb3"/>
+<text x="574" y="129" font-size="17" font-weight="700">17.66%</text>
+<text x="352" y="177" font-size="17" font-weight="400">Feb</text>
+<rect x="398" y="160" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="398" y="160" width="37.78" height="22" rx="4" fill="#345fb3"/>
+<text x="574" y="177" font-size="17" font-weight="700">13.49%</text>
+<text x="352" y="225" font-size="17" font-weight="400">Mar</text>
+<rect x="398" y="208" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="398" y="208" width="36.40" height="22" rx="4" fill="#345fb3"/>
+<text x="574" y="225" font-size="17" font-weight="700">13.00%</text>
+<text x="678" y="88" font-size="18" font-weight="700">Confirmed per form</text>
+<text x="678" y="129" font-size="17" font-weight="400">Jan</text>
+<rect x="724" y="112" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="724" y="112" width="145.05" height="22" rx="4" fill="#007c70"/>
+<text x="900" y="129" font-size="17" font-weight="700">51.80%</text>
+<text x="678" y="177" font-size="17" font-weight="400">Feb</text>
+<rect x="724" y="160" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="724" y="160" width="131.27" height="22" rx="4" fill="#007c70"/>
+<text x="900" y="177" font-size="17" font-weight="700">46.88%</text>
+<text x="678" y="225" font-size="17" font-weight="400">Mar</text>
+<rect x="724" y="208" width="168.00" height="22" rx="4" fill="#dfe7ee"/>
+<rect x="724" y="208" width="138.56" height="22" rx="4" fill="#007c70"/>
+<text x="900" y="225" font-size="17" font-weight="700">49.49%</text>
+<text x="26" y="287" font-size="16" font-weight="400">Shared scale from 0 to 60%. Searches include revisions and exclude service failures.</text>
+</svg>

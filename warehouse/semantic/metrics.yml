@@ -1,0 +1,211 @@
+version: 1
+timezone: Asia/Jakarta
+owner: product_analytics
+# Keys in measures are physical mart columns. A rate references two measures
+# in its own group. The query engine sums each component independently.
+aggregation:
+  measure: "coalesce(sum({column}), 0)"
+  ratio: "numerator / nullif(denominator, 0)"
+sources:
+  daily: {table: main.mart_daily_performance, date: d, periods: [day, week, month, total]}
+  cohorts: {table: main.mart_customer_retention, date: "cast(cohort || '-01' as date)", periods: [month, total]}
+groups:
+  discovery:
+    source: daily
+    grain: search_id
+    time_dimension: submitted_at
+    exclusions: Search service errors
+    interpretation: A revised query counts again. Empty results can reflect a single unavailable night.
+    dimensions: [city, preferred_policy, platform]
+    detail:
+      table: main.fct_searches
+      filter: error is null
+      measures:
+        successful_searches: count(*)
+        empty_searches: count(*) filter (where result_count = 0)
+    measures:
+      successful_searches: Searches answered successfully, including empty responses.
+      empty_searches: Successful searches returning zero offers.
+    ratios:
+      zero_result_rate: [empty_searches, successful_searches, fraction, Share of answered searches with no offer.]
+  authentication:
+    source: daily
+    grain: flow_id
+    time_dimension: requested_at
+    exclusions: Checkout without a login request
+    interpretation: Resends belong to the same flow. Guest purchases can occur without a login.
+    dimensions: [provider]
+    detail:
+      table: main.int_login_flows
+      filter: requested_at is not null
+      measures:
+        login_requests: count(*)
+        verified_logins: count(verified_at)
+    measures:
+      login_requests: Login flows initiated by requesting a code.
+      verified_logins: Initiated flows successfully verified within the flow lifetime.
+    ratios:
+      login_success: [verified_logins, login_requests, fraction, Share of initiated login flows verified.]
+  checkout:
+    source: daily
+    grain: journey_id
+    time_dimension: first_render_at
+    exclusions: Failed form loads and searches that never reached checkout
+    interpretation: Follow a rendered journey through its first confirmation, including later cancellations. Allow 24 hours and 17 minutes for maturity.
+    dimensions: [platform, version]
+    detail:
+      table: main.int_booking_journey
+      filter: first_render_at is not null
+      measures:
+        rendered: count(*)
+        submitted: count(booking_id)
+        funded: count(funded_at)
+        confirmed: count(confirmed_at)
+    measures:
+      rendered: Distinct journeys with a rendered form.
+      submitted: Rendered journeys with an accepted order.
+      funded: Rendered journeys funded by an eligible capture.
+      confirmed: Rendered journeys that ever reached confirmation.
+    ratios:
+      submission_rate: [submitted, rendered, fraction, Share of rendered journeys with accepted submissions.]
+      booking_conversion: [confirmed, rendered, fraction, Share of rendered journeys reaching hotel confirmation.]
+      funding_per_submission: [funded, submitted, fraction, Share of submitted orders funded in the render cohort.]
+      confirmation_per_funded: [confirmed, funded, fraction, Share of funded orders confirmed in the render cohort.]
+  same_session:
+    source: daily
+    grain: origin_session_id
+    time_dimension: first_render_at
+    exclusions: Sessions without a new journey
+    interpretation: A session contributes once. The baseline has a single first-render date per origin session.
+    dimensions: [platform, version]
+    detail:
+      table: main.int_booking_journey
+      filter: first_render_at is not null
+      measures:
+        origin_sessions: count(distinct origin_session_id)
+        converted_sessions: count(distinct origin_session_id) filter (where confirmed_in_session = 1)
+    measures:
+      origin_sessions: Sessions starting a checkout journey.
+      converted_sessions: Origin sessions with a journey confirmed before session end.
+    ratios:
+      same_session_conversion: [converted_sessions, origin_sessions, fraction, Share of origin sessions converting before session end.]
+  payments:
+    source: daily
+    grain: attempt_id
+    time_dimension: started_at
+    exclusions: Orders without a payment attempt
+    interpretation: Each retry enters the denominator. Only captures funding a reservation count as successes.
+    dimensions: [method, platform]
+    detail:
+      table: main.fct_payment_attempts
+      filter: started_at is not null
+      measures:
+        attempts: count(*)
+        funded_attempts: count(*) filter (where decision = 'funded')
+    measures:
+      attempts: Initiated attempts including retries and retired attempts.
+      funded_attempts: Attempts that funded a booking.
+    ratios:
+      payment_success: [funded_attempts, attempts, fraction, Share of initiated payment attempts funding an order.]
+  fulfillment:
+    source: daily
+    grain: booking_id
+    time_dimension: funded_at
+    exclusions: Unfunded orders and late charges
+    interpretation: The cohort follows funding time. A supplier rejection or timeout after payment is a fulfillment failure.
+    dimensions: []
+    measures:
+      funded_orders: Orders entering supplier confirmation.
+      supplier_failures: Funded orders rejected or timed out by the supplier.
+    ratios:
+      fulfillment_failure_rate: [supplier_failures, funded_orders, fraction, Share of funded orders that failed supplier confirmation.]
+  sales:
+    source: daily
+    grain: booking_id
+    time_dimension: confirmed_at
+    exclusions: Orders never confirmed
+    interpretation: Preserve first-confirmation value after cancellations. Checkout type is frozen at submission. Cancellation outcomes use the final snapshot.
+    dimensions: [checkout_type, policy, platform]
+    detail:
+      table: main.fct_bookings
+      filter: confirmed_at is not null
+      measures:
+        confirmations: count(*)
+        guest_confirmations: count(*) filter (where checkout_type = 'guest')
+        cancellations: count(*) filter (where status = 'cancelled')
+        confirmed_gmv_idr: sum(total_idr)
+    measures:
+      confirmations: Orders reaching first hotel confirmation in the period.
+      guest_confirmations: Confirmed orders submitted as guests.
+      cancellations: Confirmed orders subsequently cancelled.
+      confirmed_gmv_idr: All-in IDR value at first confirmation before later cancellations.
+    units: {confirmed_gmv_idr: IDR}
+    ratios:
+      guest_share: [guest_confirmations, confirmations, fraction, Share of confirmed bookings submitted as guests.]
+      cancellation_rate: [cancellations, confirmations, fraction, Share of confirmed bookings later cancelled.]
+      avg_booking_idr: [confirmed_gmv_idr, confirmations, IDR, Average confirmed booking value in IDR.]
+  sales_velocity:
+    source: daily
+    grain: Jakarta calendar day
+    time_dimension: confirmed_at
+    exclusions: Dates outside the requested reporting window
+    interpretation: Include zero-activity days and only observed days for partial periods.
+    dimensions: []
+    measures:
+      days: Calendar days observed in the period.
+    expressions:
+      days: count(*)
+    ratios:
+      confirmations_per_day: [confirmations, days, bookings/day, Mean daily first confirmations.]
+      gmv_per_day_idr: [confirmed_gmv_idr, days, IDR/day, Mean daily confirmed booking value in IDR.]
+  cash:
+    source: daily
+    grain: capture or settled refund
+    time_dimension: at
+    exclusions: Unsettled refunds and declines
+    interpretation: Negative cash is possible. Late payments can create a positive movement followed by a later refund. This is not platform revenue.
+    dimensions: []
+    measures:
+      net_cash_idr: Captures less settled refunds by cash movement date.
+    units: {net_cash_idr: IDR}
+    related: [confirmed_gmv_idr, cancellations]
+  feedback:
+    source: daily
+    grain: booking_id
+    time_dimension: completed_at
+    exclusions: Incomplete stays and stays without fourteen full days of follow-up
+    interpretation: Only completed stays with a mature review window qualify for either component.
+    dimensions: []
+    measures:
+      mature_stays: Completed stays with a fully observed review window.
+      reviewed_stays: Mature stays with an accepted review.
+    ratios:
+      review_coverage: [reviewed_stays, mature_stays, fraction, Share of mature completed stays reviewed within fourteen days.]
+  reminders:
+    source: daily
+    grain: message_id
+    time_dimension: sent_at
+    exclusions: Vouchers and unsent reminders
+    interpretation: Delivery describes messaging performance. Review activity can happen independently.
+    dimensions: []
+    measures:
+      reminders_sent: Distinct review reminders sent.
+      reminders_delivered: Sent reminders with delivery evidence.
+    ratios:
+      reminder_delivery_rate: [reminders_delivered, reminders_sent, fraction, Share of sent reminders delivered.]
+  retention:
+    source: cohorts
+    grain: profile_id
+    time_dimension: first_confirmation_month
+    exclusions: Profiles without a confirmed booking. Only mature30 and repeat30 require a full thirty-day window.
+    interpretation: A repeat requires another confirmation before day thirty. Later cancellations preserve the original purchase. Compare mature groups with care.
+    dimensions: []
+    measures:
+      profiles: Purchasing profiles grouped by first observed confirmation month.
+      same_month_repeat: Profiles with another confirmation in the acquisition month.
+      mature30: Profiles with thirty full days of shopping observation.
+      repeat30: Mature profiles repeating within thirty elapsed days.
+    ratios:
+      repeat30_rate: [repeat30, mature30, fraction, Thirty-day repeat purchase rate among mature profiles.]
+      same_month_repeat_rate: [same_month_repeat, profiles, fraction, Share of new purchasing profiles repeating in the same calendar month.]
+

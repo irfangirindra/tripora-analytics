@@ -1,0 +1,31 @@
+version: 2
+sources:
+  - name: hotels
+    schema: raw
+    tables:
+      - name: accounts
+      - name: booking_nights
+      - name: booking_transitions
+      - name: captures
+      - name: events
+      - name: inventory_movements
+      - name: inventory_nights
+      - name: journey_quotes
+      - name: journeys
+      - name: message_events
+      - name: messages
+      - name: orders
+      - name: payment_attempts
+      - name: properties
+      - name: quote_nights
+      - name: quotes
+      - name: rate_plans
+      - name: refund_transitions
+      - name: refunds
+      - name: reviews
+      - name: room_types
+      - name: runs
+      - name: searches
+      - name: sessions
+      - name: users
+      - name: vouchers

@@ -1,0 +1,12 @@
+name: tripora
+version: '1.0.0'
+config-version: 2
+profile: tripora
+models:
+  tripora:
+    staging:
+      +materialized: view
+    core:
+      +materialized: table
+    marts:
+      +materialized: table

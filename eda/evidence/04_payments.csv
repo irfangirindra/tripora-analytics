@@ -1,0 +1,7 @@
+month,method,attempts,declines,errors,late,funded,retries,recovered,success_pct
+2027-01,card,581,43,8,0,530,28,25,91.22
+2027-01,virtual_account,425,40,18,90,277,21,11,65.18
+2027-02,card,495,45,9,0,441,37,35,89.09
+2027-02,virtual_account,479,47,28,105,299,30,21,62.42
+2027-03,card,582,56,10,0,516,40,38,88.66
+2027-03,virtual_account,509,47,29,103,330,36,26,64.83

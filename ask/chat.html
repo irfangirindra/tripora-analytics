@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Tripora · Analytics chat</title>
+<style>/*CSS*/</style></head>
+<body class="empty">
+<aside><div class="brand">Tripora<button id="dismiss" aria-label="Close menu">&times;</button></div>
+<button id="new" data-icon="plus">New chat</button><button class="browse" data-icon="grid">Metrics</button>
+<small>Recent chats</small><div id="history"></div>
+<a href="./index.html">Portfolio case study</a><button id="clear" data-icon="trash">Clear chats</button></aside>
+<main><header><button id="menu" data-icon="menu" aria-label="Toggle sidebar"></button><strong>Hotels</strong><nav><a href="./offline.html" id="offline">Offline</a><a href="./llm.html" id="live">LLM + KB</a></nav></header>
+<div id="feed"><div class="wrap" id="thread" aria-live="polite"></div></div>
+<div class="wrap" id="panel"><div id="intro"><small>Hotel performance · Q1 2027</small><h1>Explore Tripora bookings</h1><p>Compare weekly trends across Android, iOS and Web.</p>
+</div>
+<div id="picker" role="listbox" aria-label="Matching metrics" hidden></div><form><textarea aria-autocomplete="list" aria-controls="picker" aria-expanded="false" rows="2" maxlength="260" aria-label="Question" placeholder="Ask a question or type $ to choose a metric" required></textarea>
+<div class="tools"><button id="dollar" type="button">$  Insert metric</button><button id="send" data-icon="arrow" aria-label="Send question" disabled></button></div></form>
+<div id="ideas"></div><footer>Hotels · Jan–Mar 2027 · Synthetic data · Rule-based answers, no live AI</footer></div>
+<div id="bottom"></div></main>
+<dialog><div class="row"><strong>Metric library</strong><button id="close" aria-label="Close library">&times;</button></div><input aria-label="Search metrics" placeholder="Search metrics"><div id="list"></div></dialog>
+<script id="snapshot" type="application/json">/*SNAPSHOT*/</script>
+<script>
+/*ENGINE*/
+const db=JSON.parse(document.getElementById('snapshot').textContent)
+/*CHAT*/
+/*PICKER*/
+</script></body></html>
+
+

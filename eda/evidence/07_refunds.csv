@@ -1,0 +1,4 @@
+reason,refunds,amount_idr,retried,avg_hours
+cancelled,194,486891600,8,37.0
+late,299,604649800,13,36.8
+supplier,77,126091900,3,35.2

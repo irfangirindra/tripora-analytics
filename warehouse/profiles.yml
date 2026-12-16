@@ -1,0 +1,9 @@
+tripora:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('TRIPORA_DB', '../data/tripora.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC
