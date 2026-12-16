@@ -1,10 +1,10 @@
 # Hotels EDA 01 · Reading a trend
 
-Open [the offline report](trends.html) in a browser. Switch between daily observations and trailing seven-day windows. The report is tied to the published synthetic baseline. All dates use Asia/Jakarta.
+Run the commands below and open the generated `eda/trends.html` in a browser. Switch between daily observations and trailing seven-day windows. The report is tied to the published synthetic baseline. All dates use Asia/Jakarta.
 
 ## Run locally
 
-The current Windows workspace has a project-local Python 3.13.7 environment. Its base interpreter lives in scratch/cpython/tools. Keep that directory while using the current environment. On another checkout with Python 3.13 installed, run the first two commands to create the environment. On this machine start with the third command from the project root.
+Generate the [source database](../REPRODUCE.md) first. Run these commands from the project root using Python 3.13 on Windows.
 
 ~~~powershell
 py -3.13 -m venv .venv

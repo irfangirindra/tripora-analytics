@@ -1,6 +1,6 @@
 # Tripora Hotels · Warehouse and metric contracts
 
-The [DuckDB database](../data/tripora.duckdb) contains the published January–March 2027 synthetic baseline plus follow-up. Phase 3 models the source with dbt Core. Phase 4 provides a local YAML-driven metrics interface. The [catalog](semantic/metrics.yml) and [query guide](semantic/README.md) are the entry points for analytics.
+The generated DuckDB database (`data/tripora.duckdb`) contains the published January–March 2027 synthetic baseline plus follow-up. Phase 3 models the source with dbt Core. Phase 4 provides a local YAML-driven metrics interface. The [catalog](semantic/metrics.yml) and [query guide](semantic/README.md) are the entry points for analytics.
 
 ## Quick start
 
@@ -38,7 +38,7 @@ Use the accepted quote to connect orders and rates. Aggregate payments and night
 
 1. **Grain review.** Separate customer, journey, attempt, booking, night and cash movement grains. Pool ratio components before dividing. Keep follow-up available for maturity while excluding April activity from Q1 attempts.
 2. **Integration.** The first dbt run passed but the DuckDB client left a count result open during reconciliation. The runner now drains it before reading marts. Nullable pandas types are normalized on both sides.
-3. **Independent checks.** Rebuild passed 41 models and 62 data tests. Raw and staged row counts match SQLite. All 90 × 35 daily cells match [metrics.sql](../metrics.sql), and all 3 × 8 retention cells match [EDA cohorts](../eda/evidence/06_retention.csv). The CLI exercised 46 metrics and 48 metric-dimension pairs. Each monthly value was compared with the EDA exports, deriving retention fractions from the counts.
+3. **Independent checks.** Rebuild passed 41 models and 62 data tests. Raw and staged row counts match SQLite. All 90 × 35 daily cells match [metrics.sql](../metrics.sql), and all 3 × 8 retention cells match [EDA cohorts](../eda/evidence/06_retention.csv). The CLI exercised 46 metrics and 61 metric-dimension pairs. Each monthly value was compared with the EDA exports, deriving retention fractions from the counts.
 4. **Interpretation.** January booking conversion was 776 / 1,498 (51.80%). Calendar sales include 774 January confirmations. Their different anchors are intentional. For March only 24 entrants have 30 full days of observation.
 
 ## Changing the baseline

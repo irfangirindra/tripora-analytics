@@ -4,7 +4,7 @@ All data are synthetic. These counts describe seed 271828 with generator version
 
 ## Data access
 
-Open [hotels.sqlite](../../data/hotels.sqlite) with a SQLite client. Run [metrics.sql](../../metrics.sql) for 90 daily cohorts. Use the [schema](../../schema.sql) for columns and foreign keys. The four views are journey_funnel, confirmed_orders, login_flows and cash_movements. Keep [diagnostics.sqlite](../../data/diagnostics.sqlite) out of customer-facing analysis. It holds config (1 row), visitors (10,000), visits (18,291) and decisions (71,248). The latter includes probabilities, outcomes and budget exposures for calibration.
+Open the generated `data/hotels.sqlite` with a SQLite client. Run [metrics.sql](../../metrics.sql) for 90 daily cohorts. Use the [schema](../../schema.sql) for columns and foreign keys. The four views are journey_funnel, confirmed_orders, login_flows and cash_movements. Keep `data/diagnostics.sqlite` out of customer-facing analysis. It holds config (1 row), visitors (10,000), visits (18,291) and decisions (71,248). The latter includes probabilities, outcomes and budget exposures for calibration.
 
 | Table | One row per | Rows |
 | --- | --- | ---: |

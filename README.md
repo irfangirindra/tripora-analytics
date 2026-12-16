@@ -1,74 +1,51 @@
 # Tripora Analytics
 
-Tripora is a fictional travel platform for studying how business definitions shape answers to questions about product performance. All examples are synthetic. The **Hotels synthetic dataset** includes 26 SQLite source tables, four analytical views and a separate diagnostic database.
+**Why did hotel searches rise 43% while confirmed bookings grew just 6%?** I built a synthetic hotel booking platform to trace that gap from room availability through checkout, payment and supplier confirmation.
 
-**Can booking conversion fall while payment success improves?** Yes. A room can sell out before payment, or a supplier can reject a reservation after payment. A dashboard that counts successful payments as confirmed stays would miss both distinctions.
+[**Explore the case study**](https://irfangirindra.github.io/tripora-analytics/) · [**Try the interactive demo**](https://irfangirindra.github.io/tripora-analytics/offline.html) · [Read the analysis](eda/REPORT.md)
 
-## Start here
+The project follows 10,000 simulated visitors across 18 hotels in six Indonesian cities from January through March 2027. All transactions and behavioral assumptions are synthetic.
 
-[Live portfolio](https://irfangirindra.github.io/tripora-analytics/) · [Try the offline demo](https://irfangirindra.github.io/tripora-analytics/offline.html)
+## Where the gap opened
 
-**[Tripora · Portfolio case study](docs/index.html)**
+![From January to March, empty searches rose from 2.82% to 25.41%. Confirmations per search fell from 17.66% to 13.00%, while confirmations per form fell from 51.80% to 49.49%.](eda/figures/search.svg)
 
-[Publish the demo and reproduce the full pipeline](PUBLISH.md). The public source package omits local databases. Generate them before opening database links.
+March had 1,899 more successfully processed searches than January. Only 424 of that increase came from searches with an available offer. The checkout dashboard missed most of the change because travelers with no available room never reached a booking form.
 
-Try **Grafik konversi booking mingguan per interface** in Offline. Switch time grains and compare Android, iOS and Web. Drag the timeline slider to inspect pooled results.
+I replayed inventory holds and releases at the time of each search. The reconstructed offer counts matched **all 16,038 successful searches**. Of the 1,599 empty results in March, 1,440 included at least one fully booked night. The other 159 had rooms each night but no single room type available for the entire stay.
 
-**[Tripora Analytics · Chat demo](docs/offline.html)** · [GitHub Pages and LLM setup](ask/API.md)
+**What I would test first:** start the simulation with existing reservations to account for January's unusually open inventory. If shortages persist, test additional rooms on high-demand dates and track both empty searches and confirmations per search. [Inventory evidence](eda/02-inventory.md) · [Funnel analysis](eda/03-funnel.md)
 
-Use Offline for a standalone demo or [LLM + KB](docs/llm.html) with the [local server](ask/API.md). Type $ to insert a metric. Try 'Konversi booking per bulan'. The offline demo uses a fixed aggregate snapshot and requires no credentials.
+## Explore the data
 
-**[Ask Tripora · Open the offline prompt explorer](Ask-Tripora.html)** · [Examples and limitations](ask/README.md)
+Open the [browser demo](https://irfangirindra.github.io/tripora-analytics/offline.html) and try `$booking_conversion weekly by platform`. Compare Android, iOS and Web, inspect the weekly denominators or download the result as CSV. Type `$` to browse all 46 metrics. The demo supports English and Indonesian and runs without an account or API key.
 
-[DuckDB warehouse and build guide](warehouse/README.md) · [Metric catalog and queries](warehouse/semantic/README.md)
+The [optional local assistant](ask/API.md) uses a language model to select a metric from the catalog. A Python backend validates the request and runs a read-only DuckDB query. The HTTP integration has been tested with a mock provider. Live model accuracy remains unverified.
 
-**[Read the portfolio report · More searches, fewer matches](eda/REPORT.md)**
+## How the project works
 
-Open [the baseline database](data/hotels.sqlite) and run [the daily metrics query](metrics.sql). See [results and reproduction instructions](docs/hotels/results.md) for table counts, test commands, experiments and limitations. The [physical design](docs/hotels/physical.md) explains supply, pricing and the simulation clock.
+| Stage | Implementation | Evidence |
+| --- | --- | --- |
+| Simulate | Node.js generates event histories and bookings against shared nightly inventory in SQLite. | [Business rules](docs/hotels/rules.md) · [25 scenarios](docs/hotels/scenarios.md) |
+| Analyze | Python and pandas reconstruct availability, payment retries, repeat purchases and cash settlements. | [Seven investigations](eda/INDEX.md) · [Analysis code](eda/investigate.py) |
+| Model | dbt Core builds 41 DuckDB models with 62 data tests. | [Warehouse design](warehouse/README.md) · [Daily mart](warehouse/models/marts/mart_daily_performance.sql) |
+| Define metrics | A YAML catalog sets the grain, date anchor, aggregation and permitted breakdowns for each metric. | [Catalog](warehouse/semantic/metrics.yml) · [Query examples](warehouse/semantic/README.md) |
+| Deliver | A static chat interface explores aggregate data. The optional backend adds a model and a curated knowledge base. | [Interface](ask/README.md) · [Knowledge base](knowledge_base/hotels.md) |
 
-## Read the design
+The daily mart matched the [independent SQLite query](metrics.sql) across 90 dates and 35 columns. One example shows why date anchors matter. January had 776 journeys that eventually converted and 774 bookings confirmed during the month. The first measure follows the form opening date. The second follows the confirmation date.
 
-| Document | Question it answers |
-| --- | --- |
-| [Hotel journey](docs/hotels/journey.md) | What does a traveler see, and where can they leave or return? |
-| [Business rules](docs/hotels/rules.md) | What happens to the room, money and booking at each boundary? |
-| [Data and metrics](docs/hotels/analytics.md) | Which records establish the facts, and what counts as conversion? |
-| [Acceptance scenarios](docs/hotels/scenarios.md) | How will we check that generated data follows the design? |
-| [Simulation method](docs/hotels/simulation.md) | How do we generate correlated decisions, order events and evaluate a run? |
-| [Behavioral simulation design](docs/hotels/behavior.md) | Who returns, when do they travel and how do they move through checkout? |
+## Reproduce the baseline
 
-## Guest checkout
+Use Node.js 24.24.0 for the recorded seed. From a fresh checkout, generate the local databases and run the source checks.
 
-Two paid guest bookings with the same normalized contact email share one customer profile. Each order keeps its original session, journey and login status. Registration can change the profile later without rewriting the orders. This lets us study repeat purchases before registration.
+```sh
+node build.mjs data 271828 baseline
+node verify.mjs data
+node --test scenarios.test.mjs
+```
 
-## Scope and roadmap
-
-The baseline covers Indonesian hotels, IDR, one room per booking, prepaid rates and domestic trips. It includes 10,000 synthetic visitors over 90 reporting days plus follow-up. The source, EDA, DuckDB warehouse and semantic metric catalog are implemented. A local prompt explorer uses the catalog and selected EDA findings.
-
-1. **Define Hotels** — document journeys, rules, data relationships and test cases.
-2. **Simulate** — generate connected event and transaction histories with a fixed seed, plus controlled incidents.
-3. **Model and explore** — use DuckDB and dbt to reconcile facts, build funnels and investigate anomalies.
-4. **Capture knowledge** — validate metric definitions against the data and package verified queries and investigation guides for agents.
-5. **Build and evaluate** — answer natural language questions through a read-only application and compare answers against independent reference results.
+Continue with the [full reproduction guide](REPRODUCE.md) for Python 3.13, dbt, the EDA exports and the offline demo. Generated databases, credentials and local environments stay outside version control.
 
 ## Design references
 
-Traveloka's public [hotel booking guide](https://www.traveloka.com/en-id/help/hotel/accommodation-booking/pre-booking/hotel-room-information/how-do-i-book-a-hotel-through-traveloka) informed the sequence from search through room choice, contact details, payment and voucher retrieval. Its [accommodation refund policy](https://www.traveloka.com/en-id/refund/hotel) illustrates why rate terms and fulfillment failures matter.
-
-Tripora uses original rules, event names, timings, prices and examples. They do not describe Traveloka's internal systems or measured performance. No employer data, private schemas or customer records are required.
-
-
-## Python exploration
-
-Open the [interactive trend report](eda/trends.html) or follow the [Python walkthrough](eda/README.md) to reproduce monthly, weekly and rolling metrics.
-
-See [Hotels EDA 01–07](eda/INDEX.md) for the analysis notes and supporting evidence.
-
-
-
-
-
-
-
-
-
+Traveloka's public [hotel booking guide](https://www.traveloka.com/en-id/help/hotel/accommodation-booking/pre-booking/hotel-room-information/how-do-i-book-a-hotel-through-traveloka) and [refund policy](https://www.traveloka.com/en-id/refund/hotel) informed the user journey. Tripora's rules, rates and results are fictional.

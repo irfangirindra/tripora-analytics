@@ -22,21 +22,5 @@ assert.equal(result('booking conversion per minggu').length,14)
 assert.equal(result('booking conversion harian').length,90)
 for(const p of ['GMV April','drop table','booking conversion per kota','GMV dan payment success','berapa profit','GMV 2025'])assert.throws(()=>result(p))
 console.log('Passed catalog, breakdowns, time windows, bilingual prompts and refusals.')
-// Exercise the embedded UI contract in a minimal DOM without external browser packages.
-function element(){
- return {children:[],append(child){this.children.push(child)},style:{},
- replaceChildren(){this.children=[]},insertRow(){const r=element();this.append(r);return r},
- insertCell(){const c=element();this.append(c);return c}}
-}
-const nodes={snapshot:{textContent:JSON.stringify(db)}}
-const document={getElementById:id=>nodes[id]??=element(),createElement:element}
-vm.runInNewContext(src,{document})
-assert.equal(nodes.body.children.length,3)
-for(const button of [...nodes.examples.children,...nodes.catalog.children]){
- button.onclick()
- assert.equal(nodes.error.textContent,'',button.textContent)
- assert.ok(nodes.body.children.length)
-}
 assert.throws(()=>result('zero result rate Medan'))
 assert.throws(()=>result('GMV per province'))
-console.log('Initial view, examples and catalog controls passed.')

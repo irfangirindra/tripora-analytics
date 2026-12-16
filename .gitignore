@@ -25,3 +25,9 @@ dist/
 # Local session notes
 /HANDOFF.md
 /NEXT_STEPS.md
+
+# Local publishing notes, legacy UI and generated Plotly report
+/PUBLISH.md
+/Ask-Tripora.html
+/ask/template.html
+/eda/trends.html

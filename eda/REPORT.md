@@ -2,7 +2,7 @@
 
 **Exploratory data analysis · Indonesia · January–March 2027 · Synthetic portfolio case study**
 
-[Interactive trends](trends.html) · [Analysis notes and evidence](INDEX.md) · [Metric definitions](../docs/hotels/analytics.md)
+[Interactive demo](https://irfangirindra.github.io/tripora-analytics/offline.html) · [Analysis notes and evidence](INDEX.md) · [Metric definitions](../docs/hotels/analytics.md)
 
 ## Executive brief
 

@@ -1,6 +1,6 @@
 # Ask Tripora · Offline prompt-to-data
 
-Open [Ask-Tripora.html](../Ask-Tripora.html) in a browser. The file contains its own scripts and aggregate snapshot. No server, account, model download, network connection or API key is required. Ask in English or Indonesian. The interface and interpretation notes are in English.
+Open [the offline demo](https://irfangirindra.github.io/tripora-analytics/offline.html) in a browser. The file contains its own scripts and aggregate snapshot. No server, account, model download, network connection or API key is required. Ask in English or Indonesian. The interface and interpretation notes are in English.
 
 ## Example questions
 
@@ -28,13 +28,12 @@ From the project root, use the [warehouse environment](../warehouse/README.md) a
 .venv/Scripts/python.exe ask/build.py
 ~~~
 
-The builder reads DuckDB through the semantic query module, exports daily or monthly components and tests the assembled HTML before replacing the snapshot. It never sends prompts to a model. Review date rules and narrative notes when changing the baseline. The [test suite](test.js) checks metric and dimension routing, sample values, filters, unsupported inputs, initial rendering and controls using Node and a minimal DOM. It does not test visual layout or native browser downloads.
+The builder reads DuckDB through the semantic query module, exports daily or monthly components and tests the assembled HTML before replacing the snapshot. It never sends prompts to a model. Review date rules and narrative notes when changing the baseline. The [test suite](test.js) checks metric and dimension routing, sample values, filters, invalid requests using Node. It does not test visual layout or native browser downloads.
 
-The same build also produces the [chat UI](../docs/offline.html). See [the deployment guide](API.md) for future AI integration.
+See [the backend guide](API.md) for optional model integration.
 
 ## Offline timeline
 
 Try "Grafik konversi booking mingguan per interface", "Weekly payment success by platform" or "GMV per bulan per platform". Change Total, Daily, Weekly and Monthly directly on the answer. Use the breakdown menu for supported dimensions. Explicit segment filters keep the specified segment. Retention supports total and monthly views only. The data table and CSV follow the controls.
 
 The slider inspects each bucket. Weekly buckets use Monday start keys in CSV. The graph labels the first observed date. Q1 has 12 full weeks plus January 1–3 and March 29–31. Rates use sums of counts before division. Compare totals cautiously across unequal time spans. Search platform belongs to the search session, payment platform to the attempt session and booking platform to the originating form. The offline snapshot updates when ask/build.py runs.
-

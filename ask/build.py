@@ -27,20 +27,15 @@ def snapshot():
 if __name__ == '__main__':
     data = json.dumps(snapshot(), separators=(',', ':')).replace('<', r'\u003c')
     script = (HERE/'engine.js').read_text(encoding='utf8')
-    page = (HERE/'template.html').read_text(encoding='utf8')
-    html = page.replace('/*ENGINE*/', script).replace('/*SNAPSHOT*/', data)
-    subprocess.run(['node', str(HERE/'test.js')], input=html, text=True, encoding='utf8', check=True)
-    (HERE.parent/'Ask-Tripora.html').write_text(html, encoding='utf8')
     chat = (HERE/'chat.html').read_text(encoding='utf8')
     chat = chat.replace('/*ENGINE*/', script).replace('/*CHAT*/', (HERE/'timeline.js').read_text(encoding='utf8') + '\n' + (HERE/'chat.js').read_text(encoding='utf8'))
     chat = chat.replace('/*CSS*/', (HERE/'chat.css').read_text(encoding='utf8'))
     chat = chat.replace('/*PICKER*/', (HERE/'picker.js').read_text(encoding='utf8'))
     chat = chat.replace('/*SNAPSHOT*/', data)
+    subprocess.run(['node', str(HERE/'test.js')], input=chat, text=True, encoding='utf8', check=True)
     (HERE.parent/'docs/offline.html').write_text(chat, encoding='utf8')
 
     live = chat.replace("default-src 'none';", "default-src 'none'; connect-src 'self';")
     live = live.replace('const liveMode=false','const liveMode=true')
     live = live.replace('Rule-based answers, no live AI','Questions go to the configured model')
     (HERE.parent/'docs/llm.html').write_text(live, encoding='utf8')
-
-
