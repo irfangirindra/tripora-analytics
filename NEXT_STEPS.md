@@ -41,14 +41,15 @@ Follow [the local activation guide](ask/API.md). Keep credentials in the backend
 
 Check how the UI handles a provider timeout, invalid output and an unavailable backend. Keep offline mode available and label any fallback explicitly. Improve KB definitions or routing only after identifying a reproducible failure.
 
-## 4. Prepare the portfolio release
+## 4. Public portfolio release
 
 - [ ] Rebuild both pages after source changes. Check keyboard selection, touch interaction, narrow screens, chat history and CSV downloads.
-- [ ] Review the files intended for GitHub Pages. Publish the static demo only when requested. Keep the backend local.
-- [ ] Verify both navigation links on the deployed site. Document the URL and update [HANDOFF.md](HANDOFF.md) with evidence and remaining limitations.
+- [x] Published the static site from main /docs. The Python backend stays local.
+- [x] Verified the four public pages and documented the URLs in [HANDOFF.md](HANDOFF.md).
 
 ## Optional later work
 
 Evaluate multi-turn context and evidence-backed explanations after single-question routing is reliable. For a separate analytics experiment, add pre-period reservations and compare matched seeds to estimate the January inventory warm-up effect. Preserve the published baseline for comparison.
+
 
 

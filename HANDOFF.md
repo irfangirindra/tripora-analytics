@@ -12,7 +12,7 @@ Both chat editions now use a dark, text-only brand and centered composer. The of
 | Metrics | [Semantic interface](warehouse/semantic/README.md) covers 46 metrics and 61 metric-dimension combinations. Preserve [metric grains and cohort anchors](docs/hotels/analytics.md). |
 | Offline chat | [Open the demo](docs/offline.html). Type $, select a metric and add a month or breakdown. The browser uses embedded aggregates. [Ask Tripora](Ask-Tripora.html) is the earlier explorer. |
 | LLM chat | [Live interface](docs/llm.html) requires the [local server](ask/server.py). It sends the [Hotels KB](knowledge_base/hotels.md) and selected catalog metadata to a model. DuckDB computes the answer. The HTTP flow passed with a mock provider only. |
-| Release | No public deployment has been verified. The local backend is intended for loopback use only. |
+| Release | [Portfolio](https://irfangirindra.github.io/tripora-analytics/) and [offline demo](https://irfangirindra.github.io/tripora-analytics/offline.html) are live on GitHub Pages from main /docs. The local backend is intended for loopback use only. |
 
 ## Working conventions
 
@@ -31,7 +31,8 @@ Edit chat sources under ask and rebuild with the [documented workflow](ask/API.m
 - Use [hybrid probabilistic simulation](docs/hotels/simulation.md) with purchase intent, budget and price sensitivity. The method is agreed. The first baseline uses configurable synthetic assumptions documented in the physical design.
 
 
-## Offline release candidate · 16 December 2026
+## Public release · 16 December 2026
 
-[Release guide](PUBLISH.md) covers both local archives. Weekly platform charts passed Chrome smoke checks on two widths. Verify a real touch device and published URLs after deployment. No push or public deployment has been performed.
+[Release guide](PUBLISH.md) covers both local archives. Weekly platform charts passed Chrome smoke checks on two widths. All four deployed pages returned HTTP 200 without credentials and matched local HTML. Offline prompt tests passed on the deployed file. Physical device testing and live provider validation remain open.
+
 
