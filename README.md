@@ -36,7 +36,6 @@ Open [the baseline database](data/hotels.sqlite) and run [the daily metrics quer
 | [Acceptance scenarios](docs/hotels/scenarios.md) | How will we check that generated data follows the design? |
 | [Simulation method](docs/hotels/simulation.md) | How do we generate correlated decisions, order events and evaluate a run? |
 | [Behavioral simulation design](docs/hotels/behavior.md) | Who returns, when do they travel and how do they move through checkout? |
-| [Project handoff](HANDOFF.md) | What is settled and what should we design next? |
 
 ## Guest checkout
 

@@ -21,3 +21,7 @@ dist/
 *.sqlite
 *.zip
 .DS_Store
+
+# Local session notes
+/HANDOFF.md
+/NEXT_STEPS.md

@@ -7,7 +7,7 @@ dist = root / "dist"
 dist.mkdir(exist_ok=True)
 pages = ["docs/index.html", "docs/offline.html", "docs/source.html", "docs/llm.html", "docs/.nojekyll"]
 files = set(pages + [".gitignore", "publish_source.py", "Ask-Tripora.html", "package_release.py"])
-for pattern in ("*.md", "*.mjs", "*.sql"):
+for pattern in ("README.md", "PUBLISH.md", "*.mjs", "*.sql"):
     files.update(p.name for p in root.glob(pattern))
 for directory in ("ask", "docs/hotels", "warehouse", "knowledge_base", "eda"):
     for path in (root/directory).rglob("*"):
